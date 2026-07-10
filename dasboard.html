@@ -607,7 +607,67 @@ color:#ddd;
     letter-spacing:4px;
     text-shadow:0 0 20px #00e5ff;
 }
+#topNotification{
 
+position:fixed;
+
+top:-120px;
+
+left:50%;
+
+transform:translateX(-50%);
+
+min-width:420px;
+
+max-width:90%;
+
+padding:18px 25px;
+
+border-radius:15px;
+
+background:#111827;
+
+color:white;
+
+font-size:17px;
+
+font-weight:bold;
+
+text-align:center;
+
+z-index:999999;
+
+transition:.5s;
+
+box-shadow:0 0 25px rgba(0,0,0,.4);
+
+border-left:6px solid #00e5ff;
+
+}
+
+#topNotification.show{
+
+top:20px;
+
+}
+
+.notify-success{
+
+border-left-color:#00ff6a;
+
+}
+
+.notify-error{
+
+border-left-color:#ff3b3b;
+
+}
+
+.notify-info{
+
+border-left-color:#00e5ff;
+
+}
 </style>
 
 <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
@@ -625,7 +685,12 @@ color:#ddd;
         autoplay>
     </lottie-player>
 
-    <h2>Loading Dashboard...</h2>
+    <h2>Loading IMEWS.....</h2>
+
+</div>
+<div id="topNotification">
+
+<span id="notifyText"></span>
 
 </div>
 <div id="particles-js"></div>
@@ -668,11 +733,57 @@ color:#ddd;
         A Small Donation Can Change A Life ❤️
     </p>
 
-    <button class="btn">
+    <button class="btn" onclick="openDonate()">
         Donate Now
     </button>
 
 </section>
+
+<div id="donationBox" style="display:none;margin-top:30px;" class="glass section">
+
+    <h2>Donate</h2>
+
+    <input
+    id="donationAmount"
+    type="number"
+    placeholder="Enter Donation Amount"
+    style="width:100%;padding:15px;margin-bottom:15px;border-radius:10px;">
+
+    <button
+    class="btn"
+    style="width:100%;"
+    onclick="showDonationScanner()">
+    Continue
+    </button>
+
+    <div id="donationScanner" style="display:none;">
+
+        <h3 style="margin-top:25px;">Scan & Pay</h3>
+
+        <img
+        src="scanner.jpeg"
+        style="width:250px;display:block;margin:20px auto;border-radius:15px;">
+
+        <p style="text-align:center;">
+            UPI ID : q483533603@ybl
+        </p>
+
+        <input
+        type="file"
+        id="donationScreenshot"
+        accept="image/*">
+
+        <button
+        class="btn"
+        style="width:100%;margin-top:20px;"
+        onclick="uploadDonationScreenshot()">
+        Submit Donation
+        </button>
+
+    </div>
+
+</div>
+
 <section class="glass section"
 onclick="openAboutPanel()"
 style="cursor:pointer;">
@@ -892,6 +1003,10 @@ color:#ccc;">
             style="margin-top:30px;"
             onclick="openDonate()">
         Donate Now ❤️
+    </button>
+   
+  </div>
+
     </button>
     <div class="donation-progress">
         <div class="donation-fill"></div>
@@ -1374,13 +1489,57 @@ style="display:none;">
 Registration Fee ₹500
 </h3>
 
+<img
+src="scanner.jpeg"
+style="
+width:250px;
+display:block;
+margin:20px auto;
+border-radius:15px;
+">
+
+<p style="text-align:center;">
+UPI ID : q483533603@ybl
+</p>
+
+<input
+type="file"
+id="volunteerScreenshot"
+accept="image/*"
+style="
+margin-top:20px;
+width:100%;
+">
+
 <button
 class="btn"
-style="width:100%;margin-top:20px;"
-onclick="generateVolunteerCard()">
-Pay ₹500
+style="margin-top:20px;width:100%;"
+onclick="uploadVolunteerScreenshot()">
+Submit Payment
 </button>
 
+<div
+id="paymentStatus"
+style="
+display:none;
+margin-top:20px;
+padding:15px;
+background:#ff9800;
+border-radius:12px;
+text-align:center;
+color:white;
+font-weight:bold;
+">
+
+⏳ Payment Submitted
+
+<br><br>
+
+Our verification team is reviewing your payment.
+
+</div>
+
+</div>
 </div>
 
 </div>
@@ -1401,7 +1560,19 @@ async function logout(){
 
 }
 function openDonate(){
-    alert("Payment section coming soon.");
+
+const box = document.getElementById("donationBox");
+
+box.style.display = "block";
+
+box.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+});
+
+document.getElementById("donationAmount").value = "";
+document.getElementById("donationScanner").style.display = "none";
+
 }
 function count(id,end){
     let x=0;
@@ -1647,6 +1818,11 @@ const supabaseClient = window.supabase.createClient(
   "https://rmclxylzjhvujyglwbcz.supabase.co",
   "sb_publishable_JVcokI23JSAH554gFoNbmw_oc9U2UVs"
 );
+
+const CREATE_ORDER_URL =
+"https://rmclxylzjhvujyglwbcz.supabase.co/functions/v1/create-order";
+
+
 async function checkUserSession(){
 
     const {
@@ -1747,13 +1923,21 @@ async function loadGallery(){
     ).innerHTML = html;
 }
 
-checkUserSession().then(()=>{
+checkUserSession().then(async()=>{
 
-    loadWallet();
+    await loadWallet();
 
-    loadGallery();
+    await loadGallery();
 
-    checkVolunteerCard();
+    await checkVolunteerCard();
+
+    setInterval(async()=>{
+
+        await loadWallet();
+
+        await checkVolunteerCard();
+
+    },5000);
 
 });
 
@@ -1766,13 +1950,13 @@ setInterval(
 <script>
 window.addEventListener("load",()=>{
 
-    setTimeout(()=>{
+setTimeout(()=>{
 
-        document.getElementById(
-            "loader"
-        ).style.display = "none";
+document.getElementById("loader").style.display="none";
 
-    },2500);
+window.pageLoaded=true;
+
+},2500);
 
 });
 
@@ -2108,12 +2292,77 @@ document.getElementById(
 
 function showVolunteerPayment(){
 
+if(
+!document.getElementById("volName").value ||
+
+!document.getElementById("volEmail").value ||
+
+!document.getElementById("volFather").value ||
+
+!document.getElementById("volAadhaar").value ||
+
+!document.getElementById("volMobile").value ||
+
+!document.getElementById("volBlood").value
+
+){
+
+alert("Please fill all details.");
+
+return;
+
+}
+const email=document
+.getElementById("volEmail").value;
+
+const emailPattern=
+
+/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if(!emailPattern.test(email)){
+
+alert("Invalid Email");
+
+return;
+
+}
+const mobile=document
+.getElementById("volMobile").value;
+
+if(!/^[0-9]{10}$/.test(mobile)){
+
+alert("Invalid Mobile Number");
+
+return;
+
+}
+const aadhaar=document
+.getElementById("volAadhaar").value;
+
+if(!/^[0-9]{12}$/.test(aadhaar)){
+
+alert("Invalid Aadhaar Number");
+
+return;
+
+}
+const pass=document
+.getElementById("volPassword").value;
+
+if(pass.length<8){
+
+alert(
+"Password must be at least 8 characters"
+);
+
+return;
+
+}
 document.getElementById(
 "paymentBox"
-).style.display =
-"block";
-}
+).style.display="block";
 
+}
 function openDeveloperPanel(){
 
 document.getElementById(
@@ -2236,12 +2485,136 @@ link.click();
 });
 
 }
-async function generateVolunteerCard(){
 
+function startVolunteerPayment(){
+
+const btn=
 
 document.getElementById(
-"idCardSection"
-).style.display = "block";
+
+"payVolunteerBtn"
+
+);
+
+btn.disabled=true;
+
+if(!PAYMENT_CONFIG.ENABLE_PAYMENT){
+
+btn.disabled=false;
+
+alert(
+
+"Registration payment is currently unavailable.\n\nWaiting for Razorpay activation."
+
+);
+
+return;
+
+}
+
+createVolunteerOrder();
+
+}
+
+async function createVolunteerOrder(){
+
+    const options = {
+
+        key: PAYMENT_CONFIG.RAZORPAY_KEY,
+
+        amount: PAYMENT_CONFIG.REGISTRATION_AMOUNT,
+
+        currency: "INR",
+
+        name: "IMEWS",
+
+        description: "Volunteer Registration Fee",
+
+        image: "logo.png",
+
+        order_id: "",   // Part 3B me backend se aayega
+
+        prefill:{
+            name: document.getElementById("volName").value,
+            email: document.getElementById("volEmail").value,
+            contact: document.getElementById("volMobile").value
+        },
+
+        notes:{
+            purpose:"Volunteer Registration"
+        },
+
+        theme:{
+            color:"#00e5ff"
+        },
+
+        config:{
+            display:{
+                blocks:{
+                    preferred:{
+                        name:"Pay Securely",
+                        instruments:[
+                            { method:"upi" },
+                            { method:"card" },
+                            { method:"netbanking" },
+                            { method:"wallet" }
+                        ]
+                    }
+                },
+                sequence:["block.preferred"],
+                preferences:{
+                    show_default_blocks:false
+                }
+            }
+        },
+
+        handler: async function(response){
+
+            await paymentSuccess(response);
+
+        },
+
+        modal:{
+            ondismiss:function(){
+
+                paymentFailed();
+
+            }
+        }
+
+    };
+
+    const rzp = new Razorpay(options);
+
+    rzp.open();
+
+}
+async function paymentSuccess(){
+
+document.getElementById(
+
+"payVolunteerBtn"
+
+).disabled=false;
+
+await saveVolunteer();
+
+}
+function paymentFailed(){
+
+document.getElementById(
+
+"payVolunteerBtn"
+
+).disabled=false;
+
+showNotification(
+"❌ Payment Cancelled",
+"error"
+);
+
+}
+async function saveVolunteer(imageUrl){
 
 document.getElementById(
 "cardType"
@@ -2339,7 +2712,12 @@ const { error } = await supabaseClient
 
     blood_group: document.getElementById("volBlood").value,
 
-    payment: "Paid",
+    payment: "Pending",
+    payment_status: "pending",
+    screenshot_url: imageUrl,
+    verified_at: null,
+
+    status:"pending",
 
     join_date: new Date().toLocaleDateString()
 
@@ -2351,9 +2729,30 @@ if(error){
 }
 
 localStorage.setItem("isVolunteer","true");
+
 localStorage.setItem("volunteerId", volunteerId);
+
 closeVolunteerPanel();
-alert("Volunteer Registered Successfully");
+
+showNotification(
+"✅ Volunteer Registered Successfully",
+"success"
+);
+}
+function showVolunteerCard(){
+
+window.scrollTo({
+
+top:document.getElementById("idCardSection").offsetTop,
+
+behavior:"smooth"
+
+});
+
+document.getElementById(
+"idCardSection"
+).style.display="block";
+
 }
 
 async function checkVolunteerCard(){
@@ -2373,10 +2772,39 @@ await supabaseClient
 .maybeSingle();
 
 if(!data) return;
+if(data.payment !== "Verified"){
 
+document.getElementById("idCardSection").style.display="none";
+
+showNotification(
+"⏳ Your payment is under verification. ID Card will be available after Admin approval.",
+"info"
+);
+
+return;
+
+}
+
+if(data.status === "blocked"){
+
+    document.getElementById("idCardSection").style.display = "none";
+
+    showNotification(
+        `
+       ❌ <b>Volunteer ID Blocked</b><br><br>
+        Your Volunteer ID has been blocked.<br>
+        Please contact <b>Dr. Sunil Kumar</b><br>
+        📞 +91-8887514053
+        `,
+        "error"
+        );
+
+    return;
+
+}
 document.getElementById(
 "idCardSection"
-).style.display="block";
+).style.display = "block";
 
 document.getElementById(
 "cardType"
@@ -2430,6 +2858,180 @@ document.getElementById(
 ).innerHTML =
 "<b>Join Date :</b> " +
 data.join_date;
+await loadWallet();
+
+}
+async function uploadVolunteerScreenshot() {
+
+    const file = document.getElementById("volunteerScreenshot").files[0];
+
+    if (!file) {
+        alert("Please upload payment screenshot");
+        return;
+    }
+
+    const fileName =
+        Date.now() + "_" + file.name;
+
+    const { data, error } =
+        await supabaseClient.storage
+        .from("payment_screenshots")
+        .upload(fileName, file);
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    const { data: urlData } =
+        supabaseClient.storage
+        .from("payment_screenshots")
+        .getPublicUrl(fileName);
+
+    const imageUrl = urlData.publicUrl;
+
+    const email =
+        document.getElementById("volEmail").value;
+        console.log("Volunteer Email :", email);
+        console.log("Screenshot URL :", imageUrl);
+
+    await saveVolunteer(imageUrl);
+
+    document.getElementById("paymentStatus").style.display = "block";
+
+    document.getElementById("paymentStatus").innerHTML = `
+        ⏳ Payment Submitted
+        <br><br>
+        Screenshot Uploaded Successfully
+        <br><br>
+        Verification In Progress
+    `;
+
+    showNotification(
+        "Payment submitted successfully. Verification is in progress.",
+        "success"
+    );
+    closeVolunteerPanel();
+}
+async function uploadDonationScreenshot(){
+
+const file =
+document.getElementById(
+"donationScreenshot"
+).files[0];
+
+if(!file){
+
+alert("Upload Screenshot");
+
+return;
+
+}
+
+const fileName=
+Date.now()+"_"+file.name;
+
+const {error: uploadError}=await supabaseClient.storage
+.from("payment_screenshots")
+.upload(fileName,file);
+
+if(uploadError){
+
+alert(uploadError.message);
+
+return;
+
+}
+
+const {data:urlData}=
+supabaseClient.storage
+.from("payment_screenshots")
+.getPublicUrl(fileName);
+
+const imageUrl=urlData.publicUrl;
+
+const amount=
+document.getElementById(
+"donationAmount"
+).value;
+
+const { error: insertError } = await supabaseClient
+.from("donations")
+.insert({
+
+    email: localStorage.getItem("userEmail"),
+
+    amount: Number(amount),
+
+    purpose: "General Donation",
+
+    screenshot_url: imageUrl,
+
+    status: "Pending",
+
+    created_at: new Date().toISOString()
+
+});
+
+if(insertError){
+
+    console.log(insertError);
+
+    alert(insertError.message);
+
+    return;
+
+}
+
+showNotification(
+    "Donation Submitted Successfully",
+    "success"
+);
+
+}
+function showDonationScanner(){
+
+let amount=
+Number(
+document.getElementById("donationAmount").value
+);
+
+if(amount<100){
+
+alert("Minimum Donation ₹100");
+
+return;
+
+}
+
+document.getElementById(
+"donationScanner"
+).style.display="block";
+
+}
+function showNotification(message,type="info"){
+
+const box=document.getElementById("topNotification");
+
+box.className="";
+
+box.classList.add(
+type==="success"
+?"notify-success"
+:type==="error"
+?"notify-error"
+:"notify-info"
+);
+
+document.getElementById("notifyText").innerHTML=message;
+
+box.classList.add("show");
+
+setTimeout(()=>{
+
+box.classList.remove("show");
+
+},6000);
 
 }
 </script>

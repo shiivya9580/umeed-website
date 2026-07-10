@@ -120,6 +120,13 @@ body{
 .card:nth-child(6){
     background:linear-gradient(135deg,#f7971e,#ffd200);
 }
+.card:nth-child(7){
+    background:linear-gradient(135deg,#ff512f,#dd2476);
+}
+
+.card:nth-child(8){
+    background:linear-gradient(135deg,#00b09b,#96c93d);
+}
 .card p{
     font-size:16px;
     font-weight:600;
@@ -154,15 +161,14 @@ body{
     color:#9ca3af;
 }
 .table-box{
-    width: 100%;
+    width:100%;
     margin-top:40px;
     overflow:auto;
-    background:rgba(255,255,255,.08);
-    backdrop-filter:blur(15px);
-    border:1px solid rgba(255,255,255,.15);
-    color:white;
-    border-radius:20px;
+    background:linear-gradient(135deg,#111827,#1e293b);
+    border:1px solid rgba(0,229,255,.25);
+    border-radius:25px;
     padding:20px;
+    box-shadow:0 15px 40px rgba(0,0,0,.35);
 }
 img{
     max-width:100%;
@@ -178,36 +184,46 @@ table{
 }
 
 th{
-    background:
-        rgba(255,255,255,.08);
-
-    color:
-        rgba(255,255,255,.75);
-
-    padding:15px;
-
-    font-weight:600;
-
-    border-bottom:
-        1px solid
-        rgba(255,255,255,.15);
+    background:linear-gradient(135deg,#00c6ff,#0072ff);
+    color:white;
+    padding:18px;
+    font-size:15px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    border:none;
 }
 thead{
     backdrop-filter:blur(15px);
 }
 td{
-    color:#f1f5f9;
+    color:white;
+    padding:16px;
+    font-size:15px;
+    border-bottom:1px solid rgba(255,255,255,.08);
 }
 
 tbody tr{
     transition:.3s;
 }
+tbody tr{
+    transition:.35s;
+}
+
+tbody tr:nth-child(even){
+    background:rgba(255,255,255,.04);
+}
+
+tbody tr:nth-child(odd){
+    background:rgba(255,255,255,.02);
+}
 
 tbody tr:hover{
-    background:
-    rgba(0,229,255,.08);
+    background:linear-gradient(90deg,#0ea5e9,#06b6d4);
     transform:scale(1.01);
+    box-shadow:0 0 20px rgba(0,229,255,.35);
 }
+
 .block-btn{
     background:#ff4d4d;
     color:white;
@@ -384,6 +400,15 @@ tbody tr:hover{
              <h2 id="communityCount">0</h2>
              <p>Community Welfare</p>
         </div>
+        <div class="card">
+            <h2 id="donationAmount">₹0</h2>
+            <p>Total Donation</p>
+        </div>
+
+        <div class="card">
+            <h2 id="registrationAmount">₹0</h2>
+            <p>Volunteer Registration</p>
+        </div>
     </div>
     <div class="gallery-update">
         <button id="uploadGalleryBtn">
@@ -433,14 +458,20 @@ tbody tr:hover{
             </tbody>
 
         </table>
-        <h2 style="
+        <h2
+        style="
         margin-top:50px;
-        margin-bottom:20px;
-        color:#00e5ff;
+        margin-bottom:25px;
         text-align:center;
+        font-size:30px;
+        font-weight:900;
+        background:linear-gradient(90deg,#00e5ff,#38ef7d);
+        -webkit-background-clip:text;
+        -webkit-text-fill-color:transparent;
+        letter-spacing:2px;
         ">
-        Volunteer Details
-       </h2>
+        👥 Volunteer Management
+        </h2>
 
        <div class="search-box">
 
@@ -473,8 +504,15 @@ tbody tr:hover{
 
      <th>Registration Date</th>
 
-     <th>Payment</th>
+     <th>Payment Status</th>
 
+     <th>Payment Screenshot</th>
+
+     <th>Verify</th>
+
+     <th>Status</th>
+
+     <th>Action</th>
      </tr>
 
      </thead>
@@ -486,10 +524,51 @@ tbody tr:hover{
      </table>
 
      </div>
+     <h2
+     style="
+     margin-top:50px;
+     margin-bottom:25px;
+     text-align:center;
+     font-size:30px;
+     font-weight:900;
+     background:linear-gradient(90deg,#00e5ff,#38ef7d);
+     -webkit-background-clip:text;
+     -webkit-text-fill-color:transparent;
+     ">
+     💰 Donation Management
+     </h2>
 
-    </div>
+     <div class="table-box">
 
-</div>
+     <table>
+
+     <thead>
+
+     <tr>
+
+     <th>Email</th>
+
+     <th>Amount</th>
+
+     <th>Status</th>
+
+     <th>Screenshot</th>
+
+     <th>Verify</th>
+
+     </tr>
+
+     </thead>
+
+     <tbody id="donationTable">
+
+     </tbody>
+
+     </table>
+
+     </div>
+
+     </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -552,6 +631,7 @@ async function checkAdminAccess(){
     loadDashboard();
 
     loadVolunteers();
+    loadDonations();
 
 }
 checkAdminAccess();
@@ -667,6 +747,36 @@ async function loadCards(users){
     u.purpose ===
     "Community Welfare"
     ).length;
+    const { data: payments } = await supabaseClient
+    .from("payments")
+    .select("amount,purpose,status");
+
+    let donationTotal = 0;
+    let registrationTotal = 0;
+
+    payments.forEach(payment=>{
+
+        if(payment.status !== "paid") return;
+
+        if(payment.purpose === "donation"){
+
+            donationTotal += Number(payment.amount);
+
+        }
+
+        if(payment.purpose === "volunteer_registration"){
+
+            registrationTotal += Number(payment.amount);
+
+        }
+
+    });
+
+    document.getElementById("donationAmount").innerHTML =
+    "₹" + donationTotal.toLocaleString("en-IN");
+
+    document.getElementById("registrationAmount").innerHTML =
+    "₹" + registrationTotal.toLocaleString("en-IN");
 }
 async function loadUsers(users){
 
@@ -826,12 +936,141 @@ async function loadVolunteers(){
                 border-radius:20px;
                 ">
 
-                ${v.payment}
+                ${
+                v.payment==="Verified"
 
-                </span>
+                ?
 
+               `<button
+                style="
+                background:#27ae60;
+                color:white;
+                border:none;
+                padding:8px 14px;
+                border-radius:8px;
+                cursor:not-allowed;
+                "
+                disabled>
+                Verified
+                </button>`
+                :
+                `<button
+                onclick="verifyVolunteer('${v.email}')"
+                style="
+                background:#00c853;
+                color:white;
+                border:none;
+                padding:8px 14px;
+                border-radius:8px;
+                cursor:pointer;
+                ">
+
+                Verify
+
+                </button>`
+               }
+                </td>
+                
+            <td>
+                ${
+                v.screenshot_url
+                ?
+
+                `<button
+                style="
+                background:#00bcd4;
+                color:white;
+                border:none;
+                padding:8px 12px;
+                border-radius:8px;
+                cursor:pointer;
+                "onclick="window.open('${v.screenshot_url}','_blank')">
+                
+
+               📷 View
+               </button>`
+               :
+                `<span style="color:#999;">No Screenshot</span>`
+               }
             </td>
+            <td>
+            ${
+            v.payment === "Verified"
+            ?
+            `<span style="
+            background:#27ae60;
+            color:white;
+            padding:6px 12px;
+            border-radius:20px;">
+            ✅ Verified
+            </span>`
+            :
+            `<span style="
+            background:#f39c12;
+            color:white;
+            padding:6px 12px;
+            border-radius:20px;">
+            🟡 Pending Verification
+            </span>`
+            }
+            </td>
+            <td>
+            ${
+                v.status === "blocked"
+                ?
+                `<span style="
+                background:#ff4d4d;
+                color:white;
+                padding:6px 12px;
+                border-radius:20px;">
+                Blocked
+                </span>`
+                :
+                v.status === "active"
+                ?
+                `<span style="
+                background:#2ecc71;
+                color:white;
+                padding:6px 12px;
+                border-radius:20px;">
+                Active
+                </span>`
+                :
+                `<span style="
+                background:#f39c12;
+                color:white;
+                padding:6px 12px;
+                border-radius:20px;">
+                Pending
+                </span>`
+                }
 
+          </td>
+
+          <td>
+
+          ${
+          v.status==="blocked"
+
+          ?
+
+          `<button
+          class="unblock-btn"
+          onclick="unblockVolunteer('${v.email}')">
+          Unblock
+          </button>`
+
+          :
+
+          `<button
+          class="block-btn"
+          onclick="blockVolunteer('${v.email}')">
+          Block
+          </button>`
+
+          }
+
+          </td>
         </tr>
         `;
 
@@ -842,6 +1081,96 @@ async function loadVolunteers(){
     ).innerHTML = html;
 
 }
+async function loadDonations(){
+
+const { data } =
+await supabaseClient
+.from("donations")
+.select("*")
+.order("id",{ascending:false});
+
+let html="";
+
+data.forEach(d=>{
+
+html+=`
+
+<tr>
+
+<td>${d.email}</td>
+
+<td>₹${d.amount}</td>
+
+<td>${d.status}</td>
+
+<td>
+
+<button
+onclick="window.open('${d.screenshot_url}')">
+
+View
+
+</button>
+
+</td>
+
+<td>
+
+${
+d.status=="Verified"
+
+?
+
+"✅ Verified"
+
+:
+
+`<button onclick="verifyDonation(${d.id})">
+
+Verify
+
+</button>`
+
+}
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById(
+"donationTable"
+).innerHTML=html;
+
+}
+async function blockVolunteer(email){
+
+await supabaseClient
+.from("volunteers")
+.update({
+status:"blocked"
+})
+.eq("email",email);
+
+loadVolunteers();
+
+}
+async function unblockVolunteer(email){
+
+await supabaseClient
+.from("volunteers")
+.update({
+status:"active"
+})
+.eq("email",email);
+
+loadVolunteers();
+
+}
+
 async function blockUser(
     email
 ){
@@ -928,6 +1257,7 @@ setInterval(async()=>{
     loadDashboard();
 
     loadVolunteers();
+    loadDonations();
 
 },5000);
 document.getElementById(
@@ -1014,6 +1344,132 @@ async function(){
         "Gallery Updated Successfully"
     );
 });
+async function verifyVolunteer(email){
+
+    console.log("Verify Button Clicked:", email);
+
+    const { error } = await supabaseClient
+    .from("volunteers")
+    .update({
+        payment: "Verified",
+        payment_status: "verified",
+        status: "active",
+        verified_at: new Date().toISOString()
+    })
+    .eq("email", email);
+
+    if(error){
+        console.error("Volunteer Verify Error:", error);
+        alert(error.message);
+        return;
+    }
+    const { data: wallet, error: walletError } = await supabaseClient
+    .from("wallets")
+    .select("*")
+    .eq("email", email)
+    .maybeSingle();
+
+    if (walletError) {
+       console.log(walletError);
+    }
+
+    if (wallet) {
+
+       const newBalance = Number(wallet.balance || 0) + 500;
+
+       const { error: updateWalletError } = await supabaseClient
+       .from("wallets")
+       .update({
+          balance: newBalance
+        })
+        .eq("email", email);
+
+        if (updateWalletError) {
+           alert(updateWalletError.message);
+           return;
+        }
+
+    } else {
+
+       const { error: insertWalletError } = await supabaseClient
+       .from("wallets")
+       .insert({
+           email: email,
+           balance: 500
+        });
+
+        if (insertWalletError) {
+          alert(insertWalletError.message);
+          return;
+        }
+    }
+    alert("Volunteer Verified Successfully");
+
+    await loadDashboard();
+    await loadVolunteers();
+    await loadDonations();
+}
+
+async function verifyDonation(id){
+
+const { data: donation } =
+await supabaseClient
+.from("donations")
+.select("*")
+.eq("id",id)
+.single();
+
+await supabaseClient
+.from("donations")
+.update({
+
+status:"Verified"
+
+})
+.eq("id",id);
+
+const { data: wallet } =
+await supabaseClient
+.from("wallets")
+.select("*")
+.eq("email",donation.email)
+.maybeSingle();
+
+if(wallet){
+
+await supabaseClient
+.from("wallets")
+.update({
+
+balance:
+Number(wallet.balance)
++
+Number(donation.amount)
+
+})
+.eq("email",donation.email);
+
+}else{
+
+await supabaseClient
+.from("wallets")
+.insert({
+
+email:donation.email,
+
+balance:Number(donation.amount)
+
+});
+
+}
+
+alert("Donation Verified");
+
+loadDashboard();
+
+loadDonations();
+
+}
 </script>
 
 </body>

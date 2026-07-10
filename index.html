@@ -309,6 +309,16 @@ button:hover{
     letter-spacing:4px;
     text-shadow:0 0 20px #00e5ff;
 }
+#otpSection{
+    margin-top:20px;
+    position:relative;
+    z-index:10000;
+}
+
+#otp{
+    pointer-events:auto !important;
+    user-select:text;
+}
 
 </style>
 <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
@@ -363,202 +373,201 @@ button:hover{
         </div>
 
     </div>
+    <div class="right" id="signupForm">
+    <h2>Welcome To IMEWS</h2>
+    <div id="homeButtons">
+    <button type="button" onclick="showSignup()">
+    Sign Up
+    </button>
+    <button type="button" onclick="showLogin()">
+    Login
+    </button>
+    <p style="text-align:center;margin-top:15px;">
+    <a href="#" onclick="showAdminLogin()"
+    style="color:#10b8b8;text-decoration:none;">
+    🔐 Admin Login
+    </a>
+    </p>
+    </div>
+   <!-- SIGNUP -->
 
-    <div class="right">
+    <div id="signupSection" style="display:none;">
 
-        <h2>Need Money Urgently?</h2>
+    <form id="fundraiserForm">
 
-        <form id="fundraiserForm">
+    <input type="text" id="name" placeholder="Name *" required>
 
-            <input type="text"
-                   id="name"
-                   placeholder="Name *"
-                   required>
+    <input type="email" id="email" placeholder="Email *" required>
 
-            <input type="email"
-                   placeholder="Email Address *"
-                   required>
+    <input type="tel" id="mobile" placeholder="Mobile *" required>
 
-            <input type="tel"
-                   id="mobile"
-                   placeholder="Mobile Number *"
-                   maxlength="10"
-                   required>
+    <select id="fundPurpose">
 
-            <select id="fundPurpose" required>
-                <option value="">Select Purpose</option>
-                <option value="Education Support">Education Support</option>
-                <option value="Healthcare Support">Healthcare Support</option>
-                <option value="Women Empowerment">Women Empowerment</option>
-                <option value="Skill Development">Skill Development</option>
-                <option value="Community Welfare">Community Welfare</option>
-                <option value="Any Other Cause">Any Other Cause</option>
-            </select>
+    <option value="">Select Purpose</option>
 
-            <input type="text"
-              id="address"
-              placeholder="Your Address *"
-              required>
+    <option>Education Support</option>
 
-            <input type="password"
-                id="password"
-                placeholder="Create Password *"
-                required>
-            <div id="passwordError"
-               style="color:red;font-size:13px;margin-bottom:15px;">
-            </div>
-            <button type="submit">
-                START A FUNDRAISER
-            </button>
-            <p style="text-align:center;margin-top:20px;">
-                Already have an account?
-            </p>
-            <button type="button"
-                onclick="showLogin()">
-               login
-            </button>
-            <div class="extra-login">
-                <button type="button"
-                    class="admin-link"
-                    onclick="showAdminLogin()">
-                   🔐 Admin Login
-                </button>
-                <span class="dev-icon"
-                    onclick="showDeveloperLogin()">
-                  👨‍💻
-                </span>
-            </div>
-            <div id="otpSection" style="display:none; margin-top:20px;">
-                <input type="text"
-                   id="otp"
-                   placeholder="Enter OTP">
-                <button type="button"
-                   onclick="verifyOTP()">
-                 Verify OTP
-                </button>
-            </div>
-            <p class="small-text">
-                456 people started a fundraiser
-                in the last 7 days
-            </p>
-            <div id="loginSection"
-                style="display:none;margin-top:20px;">
-                <input type="email"
-                    id="loginEmail"
-                    placeholder="Email">
-                <input type="password"
-                    id="loginPassword"
-                    placeholder="Password">
-                <button type="button"
-                        onclick="loginUser()">
-                        Login
-                </button>
-                <p id="forgotBox"
-                   style="
-                   display:none;
-                   text-align:center;
-                   margin-top:15px;">
-                   <a href="#"
-                      onclick="forgotPassword()"
-                      style="
-                      color:#10b8b8;
-                      text-decoration:none;">
-                      Forgot Password?
-                    </a>
-                </p>
-            </div>
-            <div id="resetSection"
-                style="display:none;margin-top:20px;">
-                <input
-                    type="email"
-                    id="resetEmail"
-                    placeholder="Registered Email">
-                <button
-                    type="button"
-                    onclick="sendResetOTP()">
-                    Send OTP
-                </button>
-                <input
-                    type="text"
-                    id="resetOTP"
-                    placeholder="Enter OTP"
-                    style="display:none;">
-                <input
-                   type="password"
-                   id="newPassword"
-                   placeholder="New Password"
-                   style="display:none;">
-                <button
-                    type="button"
-                    id="updateBtn"
-                    onclick="updateForgotPassword()"
-                    style="display:none;">
-                    Update Password
-                </button>
-            </div>
+    <option>Healthcare Support</option>
 
-                
-            <div id="adminSection"
-                style="display:none;margin-top:20px;">
-                <input type="email"
-                        id="adminEmail"
-                        placeholder="Admin Email">
-                <input type="password"
-                        id="adminPassword"
-                        placeholder="Password">
-                <button type="button"
-                        onclick="adminLogin()">
-                        Admin Login
-                </button>
-                <p id="adminForgot"
-                   style="
-                   display:none;
-                   text-align:center;
-                   margin-top:15px;">
+    <option>Women Empowerment</option>
 
-                  <a href="#"
-                     onclick="adminForgotPassword()">
-                     style="color:#10b8b8;text-decoration:none;">
-                     Forgot Password?
-                  </a>
+    <option>Skill Development</option>
 
-                </p>
-                
-            </div>
-            <div id="developerSection"
-                style="display:none;margin-top:20px;">
+    <option>Community Welfare</option>
 
-                <input type="email"
-                    id="developerEmail"
-                    placeholder="Developer Email">
+    </select>
 
-                <input type="password"
-                    id="developerPassword"
-                    placeholder="Password">
+    <input type="text" id="address" placeholder="Address *">
 
-                <button type="button"
-                    onclick="developerLogin()">
-                  Developer Login
-                </button>
-                <p id="developerForgot"
-                   style="
-                   display:none;
-                   text-align:center;
-                   margin-top:15px;">
+    <input type="password" id="password" placeholder="Password *">
 
-                   <a href="#"
-                      onclick="developerForgotPassword()">
-                      style="
-                      color:#10b8b8;
-                      text-decoration:none;">
-                      Forgot Password?
-                    </a>
-                </p>
+    <div id="passwordError"></div>
 
-            </div>
+    <button type="submit">
 
+    START FUNDRAISER
 
-        </form>
+    </button>
+
+    </form>
+    <div id="otpSection" style="display:none;">
+
+    <input
+    type="text"
+    id="otp"
+    placeholder="Enter OTP"
+    autocomplete="one-time-code"
+    inputmode="numeric"
+    maxlength="6"
+    style="display:block;width:100%;padding:14px;margin-bottom:15px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#000;position:relative;z-index:99999;pointer-events:auto;">
+
+    <button
+    type="button"
+    onclick="verifyOTP()">
+
+    Verify OTP
+
+    </button>
+
+    </div>
+    </div>
+
+    <!-- LOGIN -->
+
+    <div id="loginSection" style="display:none;">
+
+    <input type="email"
+    id="loginEmail"
+    placeholder="Email">
+    <input type="password" id="loginPassword" placeholder="Password">
+
+    <button onclick="loginUser()">
+
+    Login
+
+    </button>
+
+    </div>
+    <div
+    id="forgotBox"
+    style="display:none;text-align:center;">
+
+    <a href="#"
+    onclick="forgotPassword()">
+
+    Forgot Password?
+
+    </a>
+
+    </div>
+    <div id="adminSection" style="display:none;">
+
+    <input
+    type="email"
+    id="adminEmail"
+    placeholder="Admin Email">
+
+    <input
+    type="password"
+    id="adminPassword"
+    placeholder="Admin Password">
+
+   <button
+   type="button"
+   onclick="adminLogin()">
+
+   Admin Login
+
+   </button>
+
+    </div>
+    <div
+    id="resetSection"
+    style="display:none;">
+
+    <input
+    type="email"
+    id="resetEmail"
+    placeholder="Email">
+
+    <button
+    type="button"
+    onclick="sendResetOTP()">
+
+    Send OTP
+
+    </button>
+
+    <input
+    type="text"
+    id="resetOTP"
+    placeholder="OTP"
+    style="display:none;">
+
+    <input
+    type="password"
+    id="newPassword"
+    placeholder="New Password"
+    style="display:none;">
+
+    <button
+    id="updateBtn"
+    type="button"
+    style="display:none;"
+    onclick="updateForgotPassword()">
+
+    Update Password
+
+    </button>
+
+    </div>
+    <!-- Developer -->
+
+    <div id="developerSection" style="display:none;">
+
+    <input type="email" id="developerEmail" placeholder="Developer Email">
+
+    <input type="password" id="developerPassword" placeholder="Password">
+
+    <button onclick="developerLogin()">
+
+    Developer Login
+
+    </button>
+
+    </div>
+
+    <div class="dev-icon"
+
+    onclick="showDeveloperLogin()">
+
+    💻
+
+    </div>
+
+    </div>
+    
+    
 
 </section>
 <section class="section">
@@ -678,7 +687,7 @@ const supabaseClient = window.supabase.createClient(
 );
 let generatedOTP = "";
 
-document.querySelector("form").addEventListener(
+document.getElementById("fundraiserForm").addEventListener(
   "submit",
   async function(e) {
     e.preventDefault();
@@ -698,7 +707,7 @@ document.querySelector("form").addEventListener(
     document.getElementById("passwordError").innerHTML = "";
 
     let email =
-      document.querySelector('input[type="email"]').value;
+      document.getElementById("email").value.trim();
 
     const { data, error } =
        await supabaseClient.auth.signInWithOtp({
@@ -711,18 +720,21 @@ document.querySelector("form").addEventListener(
        alert(error.message);
     } 
     else {
-      alert("OTP bhej diya gaya!");
+      alert("OTP send sucessfully ");
+
       document.getElementById("otpSection").style.display = "block";
+      document.getElementById("otp").focus();
     }
   }
 );
 async function verifyOTP() {
+    console.log("Verify OTP Clicked");
 
     let email =
-        document.querySelector('input[type="email"]').value;
+        document.getElementById("email").value.trim();
 
     let userOTP =
-        document.getElementById("otp").value;
+        document.getElementById("otp").value.trim();
 
     const { data, error } =
         await supabaseClient.auth.verifyOtp({
@@ -754,17 +766,26 @@ async function verifyOTP() {
             console.log(insertError);
             return;
         }
-        const { error: walletError } =
+        const { data: wallet } =
         await supabaseClient
         .from("wallets")
-        .insert({
-             email: email,
-             balance: 0
-        })
-        if(walletError){
-            console.log("Wallet Error:", walletError);
-             alert(walletError.message);
-             return;
+        .select("email")
+        .eq("email", email)
+        .maybeSingle();
+        if(!wallet){
+           const { error: walletError } =
+           await supabaseClient
+           .from("wallets")
+           .insert({
+              email: email,
+              balance: 0
+            })
+            if(walletError){
+               console.log("Wallet Error:", walletError);
+               alert(walletError.message);
+               return;
+            
+            }
         }
         localStorage.setItem(
           "userName",
@@ -785,23 +806,56 @@ async function verifyOTP() {
     }
 }
 
-function showLogin(){
-    document.getElementById(
-        "loginSection"
-    ).style.display = "block";
+function showSignup(){
+
+    document.getElementById("homeButtons").style.display="none";
+
+    document.getElementById("signupSection").style.display="block";
+
+    document.getElementById("loginSection").style.display="none";
+
+    document.getElementById("adminSection").style.display="none";
+
+    document.getElementById("developerSection").style.display="none";
 }
+
+function showLogin(){
+
+    document.getElementById("homeButtons").style.display="none";
+
+    document.getElementById("signupSection").style.display="none";
+
+    document.getElementById("loginSection").style.display="block";
+
+    document.getElementById("adminSection").style.display="none";
+
+    document.getElementById("developerSection").style.display="none";
+}
+
 function showAdminLogin(){
 
-    document.getElementById(
-        "adminSection"
-    ).style.display = "block";
+    document.getElementById("homeButtons").style.display="none";
+
+    document.getElementById("signupSection").style.display="none";
+
+    document.getElementById("loginSection").style.display="none";
+
+    document.getElementById("adminSection").style.display="block";
+
+    document.getElementById("developerSection").style.display="none";
 }
 
 function showDeveloperLogin(){
 
-    document.getElementById(
-        "developerSection"
-    ).style.display = "block";
+    document.getElementById("homeButtons").style.display="none";
+
+    document.getElementById("signupSection").style.display="none";
+
+    document.getElementById("loginSection").style.display="none";
+
+    document.getElementById("adminSection").style.display="none";
+
+    document.getElementById("developerSection").style.display="block";
 }
 let loginAttempts = 0;
 let adminAttempts = 0;
@@ -999,6 +1053,8 @@ async function sendResetOTP(){
     const { error } =
     await supabaseClient.auth.signInWithOtp({
         email: email
+
+
     });
 
     if(error){
